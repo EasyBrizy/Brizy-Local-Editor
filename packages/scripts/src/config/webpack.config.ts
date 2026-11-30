@@ -45,6 +45,11 @@ const baseFactory = (env: "production" | "development"): Configuration => {
     },
     resolve: {
       extensions: [".js", ".json", ".ts", ".tsx", ".css"],
+      // React's own runtime works only on the major it comes from
+      alias: {
+        "react/jsx-runtime$": require.resolve("../runtime/jsx-runtime"),
+        "react/jsx-dev-runtime$": require.resolve("../runtime/jsx-dev-runtime"),
+      },
     },
     performance: {
       maxEntrypointSize: 1024000,
