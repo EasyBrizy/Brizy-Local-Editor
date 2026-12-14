@@ -11,7 +11,7 @@ import {
   StylesPro,
 } from "@builder/core/build/es/types/common";
 import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
-import { ReactElement } from "react";
+import { Fragment, ReactElement, createElement } from "react";
 
 type AssetStyle = StylesFree | StylesPro;
 type AssetScript = ScriptsFree | ScriptsPro;
@@ -56,7 +56,8 @@ export const getAssets = (assets: Array<AssetStyle | AssetScript>, type: string,
   const aggregator = new AssetAggregator(groups);
   const assetList = aggregator.getAssetList();
 
-  return assetList.map((asset) => getAssetElement(asset, type));
+  // Keys must be set here: the array is serialized as an RSC prop, so wrapping it on the client is too late
+  return assetList.map((asset, index) => createElement(Fragment, { key: index }, getAssetElement(asset, type)));
 };
 
 export async function assemblePages(data: { items: Array<PageJsonOutput>; project: ProjectJsonOutput }): Promise<{
