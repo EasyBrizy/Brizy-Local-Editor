@@ -7,11 +7,11 @@ import { Modes } from "@builder/core/build/es/types/types";
 import React from "react";
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export default async function StoryPage(props: Props) {
-  const { params } = props;
+  const params = await props.params;
   const origin = await getOrigin();
 
   const slug = params.slug;

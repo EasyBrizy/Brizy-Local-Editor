@@ -7,12 +7,12 @@ import { headers } from "next/headers";
 import React from "react";
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export default async function StoryPage(props: Props) {
-  const { params } = props;
-  const headersList = headers();
+  const params = await props.params;
+  const headersList = await headers();
   const origin = getOrigin(headersList);
 
   const slug = params.slug;

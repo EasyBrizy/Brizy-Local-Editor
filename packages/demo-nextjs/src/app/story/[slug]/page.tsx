@@ -10,11 +10,13 @@ import { notFound } from "next/navigation";
 import { SearchParams } from "../../types";
 
 interface Props {
-  params: { slug: string };
-  searchParams: SearchParams;
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<SearchParams>;
 }
 
-export default async function Page({ params, searchParams }: Props) {
+export default async function Page(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   try {
     const project = await getProject(projectId).then(convertProject);
     const page = await getItem({
