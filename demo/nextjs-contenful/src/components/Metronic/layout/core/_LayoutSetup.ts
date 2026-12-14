@@ -90,18 +90,8 @@ class LayoutSetup {
 
   private static initLayoutSettings(config: ILayout): ILayout {
     const updatedConfig = { ...config };
-    // clear body classes
-    document.body.className = "";
-    // clear body attributes
-
-    // const bodyAttributes = document.body.getAttributeNames().filter((t) => t.indexOf("data-") > -1);
-    // bodyAttributes.forEach((attr) => document.body.removeAttribute(attr));
-
-    document.body.setAttribute("style", "");
-    document.body.setAttribute("id", "kt_app_body");
-
-    document.body.setAttribute("data-kt-app-layout", updatedConfig.layoutType);
-    document.body.classList.add("app-default");
+    // No <body> writes here: this runs at import time via `bootstrap`, before React hydrates the
+    // <body> rendered by app/layout.tsx. Initial body attributes come from defaultThemeAttr.
 
     const pageWidth = updatedConfig.app?.general?.pageWidth;
     if (updatedConfig.layoutType === "light-header" || updatedConfig.layoutType === "dark-header") {

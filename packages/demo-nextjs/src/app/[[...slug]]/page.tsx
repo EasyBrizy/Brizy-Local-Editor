@@ -14,11 +14,13 @@ import { SearchParams } from "../types";
 const excludeCatchAllCollection = [CollectionTypes.popup, CollectionTypes.story];
 
 interface Props {
-  params: { slug: string[] };
-  searchParams: SearchParams;
+  params: Promise<{ slug: string[] }>;
+  searchParams: Promise<SearchParams>;
 }
 
-export default async function Page({ params, searchParams }: Props) {
+export default async function Page(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const [collection, item] = (params.slug ?? []) as [CollectionTypeValue, string];
   let slug = { collection: CollectionTypes.page, item: "home" };
 

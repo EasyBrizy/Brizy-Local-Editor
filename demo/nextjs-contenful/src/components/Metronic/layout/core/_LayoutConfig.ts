@@ -138,7 +138,12 @@ export const DefaultConfig: ILayout = {
   },
 };
 
+// Rendered on <body> by the root layout. Body attributes must come from here, not from DOM writes
+// in LayoutSetup, or the server HTML and the client props differ at hydration
 export const defaultThemeAttr = {
+  id: "kt_app_body",
+  className: "app-default",
+  "data-kt-app-layout": DefaultConfig.layoutType,
   "data-kt-app-sidebar-enabled": "true",
   "data-kt-app-sidebar-hoverable": DefaultConfig.app?.sidebar?.default?.minimize?.desktop?.hoverable,
   "data-kt-app-sidebar-push-header": DefaultConfig.app?.sidebar?.default?.push?.header,

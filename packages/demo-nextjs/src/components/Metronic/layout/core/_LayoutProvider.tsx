@@ -62,6 +62,8 @@ const LayoutProvider: FC<WithChildren> = ({ children }) => {
     const bodyClasses = Array.from(document.body.classList);
     bodyClasses.forEach((cl) => document.body.classList.remove(cl));
     const updatedConfig = LayoutSetup.updatePartialConfig(_themeConfig);
+    document.body.setAttribute("data-kt-app-layout", updatedConfig.layoutType);
+    document.body.classList.add("app-default");
     setConfig(Object.assign({}, updatedConfig));
     setClasses(LayoutSetup.classes);
     setAttributes(LayoutSetup.attributes);

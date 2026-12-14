@@ -1,9 +1,9 @@
 import { getFontsFace } from "@/lib/db/fonts/getFonts";
 import { NextRequest } from "next/server";
 
-export async function GET(req: NextRequest, { params }: { params: { ids: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ ids: string }> }) {
   try {
-    const { ids } = params;
+    const { ids } = await params;
 
     if (!ids) {
       return new Response("Font IDs are required", { status: 400 });

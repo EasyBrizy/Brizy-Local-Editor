@@ -12,11 +12,12 @@ import { notFound } from "next/navigation";
 
 const excludeCatchAllCollection = [CollectionTypes.system, CollectionTypes.popup, CollectionTypes.story];
 
-export default async function Page({
-  params,
-}: {
-  params: { slug: string[]; searchParams: { [key: string]: string | string[] | undefined } };
-}) {
+interface Props {
+  params: Promise<{ slug: string[] }>;
+}
+
+export default async function Page(props: Props) {
+  const params = await props.params;
   const [collection, item] = (params.slug ?? []) as [CollectionTypeValue, string];
   let slug = { collection: CollectionTypes.page, item: "home" };
 

@@ -8,14 +8,14 @@ import { notFound } from "next/navigation";
 import React from "react";
 
 interface Props {
-  params: { slug: Array<string> };
+  params: Promise<{ slug: Array<string> }>;
 }
 
 export default async function EditorPage(props: Props) {
-  const headersList = headers();
+  const headersList = await headers();
   const origin = getOrigin(headersList);
 
-  const { params } = props;
+  const params = await props.params;
   let [collection, item] = params.slug;
 
   // Rollback to page collection when the item is missing
