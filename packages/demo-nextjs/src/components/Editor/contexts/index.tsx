@@ -17,18 +17,20 @@ export const ConfigProvider: FC<EditorProviderProps> = ({ children, config: base
   const router = useRouter();
   const onOpenMenu = useCallback(() => router.push("/admin/menu"), [router]);
 
-  const editorConfig = mergeDeep(baseConfig, {
-    api: getApi(),
-    dynamicContent: getDynamicContent(baseConfig),
-    ui: getUI(origin),
-    elements: getElements(onOpenMenu),
-    integrations: getIntegrations(origin),
-    urls: {
-      editorFonts: `${origin}/api/fonts/`,
-    },
-  }) as _Config;
-
-  const [config, setConfig] = useState<_Config>(editorConfig);
+  // Lazy: build the config (and its MediaUpload) once, not on every render.
+  const [config, setConfig] = useState<_Config>(
+    () =>
+      mergeDeep(baseConfig, {
+        api: getApi(),
+        dynamicContent: getDynamicContent(baseConfig),
+        ui: getUI(origin),
+        elements: getElements(onOpenMenu),
+        integrations: getIntegrations(origin),
+        urls: {
+          editorFonts: `${origin}/api/fonts/`,
+        },
+      }) as _Config,
+  );
 
   const value = {
     config,
