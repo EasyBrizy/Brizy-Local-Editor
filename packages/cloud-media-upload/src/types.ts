@@ -1,4 +1,4 @@
-import { Config } from "@brizy/media-gallery/lib/app";
+import type { Config } from "@brizy/media-gallery/lib/app";
 import type { AddMediaExtra } from "@builder/core";
 import { z } from "zod";
 import { credentialSchema } from "./utils/validation";
@@ -25,16 +25,7 @@ export type OnInsertFiles = (
   handleClose: VoidFunction,
 ) => Config["onInsertFiles"];
 
-export interface Item {
-  id: number;
-  uid: string;
-  fileName: string;
-  extension: string;
-  name: string;
-  url: string;
-  altTitle: string | undefined;
-  isStockPhoto: boolean;
-}
+export type { Item } from "@brizy/media-gallery/lib/pages/types/Api";
 
 export interface AddImageData {
   uid: string;

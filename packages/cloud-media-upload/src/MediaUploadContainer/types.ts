@@ -1,4 +1,4 @@
-import MediaGallery from "@brizy/media-gallery";
+import type MediaGallery from "@brizy/media-gallery";
 
 export interface MediaUploadContainerProps {
   mediaUploadInstance: MediaGallery;

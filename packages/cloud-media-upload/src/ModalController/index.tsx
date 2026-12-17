@@ -1,51 +1,32 @@
 import React from "react";
-import { Root as RootType, createRoot } from "react-dom/client";
+import { Root, createRoot } from "react-dom/client";
 import { ModalContainer } from "../ModalContainer";
-import { ContainerHandle, MediaContainerProps } from "../ModalContainer/types";
+import { MediaContainerProps } from "../ModalContainer/types";
 import { MEDIA_UPLOAD_ROOT_CLASSNAME } from "../constants";
 
-// Defined outside the class since NewMediaUpload runs twice: first with undefined node,
-// then with the correct one—creating two root container.
-const rootContainer = new Map<HTMLElement | undefined, HTMLElement>();
+// Module-level: hosts may construct MediaUpload on every render, and a container may get createRoot only once.
+const mounts = new Map<HTMLElement | undefined, { container: HTMLElement; root: Root }>();
 
 export class ModalController {
-  private handleRef = React.createRef<ContainerHandle>();
-  private root?: RootType;
   private readonly node?: HTMLElement;
 
   constructor(node?: HTMLElement) {
     this.node = node;
-    this.makeRoot();
   }
 
-  private makeContainer(): HTMLElement {
-    if (this.node) {
-      rootContainer.set(this.node, this.node);
-      return this.node;
-    }
-
-    const container = document.createElement("div");
-    container.className = MEDIA_UPLOAD_ROOT_CLASSNAME;
-    const _node = window.document.body.appendChild(container);
-    rootContainer.set(this.node, _node);
-
-    return _node;
-  }
-
-  private get rootContainer() {
-    return rootContainer.get(this.node) ?? this.makeContainer();
-  }
-
-  private makeRoot(): void {
-    if (typeof document === "undefined") {
-      return;
-    }
-
-    this.root = createRoot(this.rootContainer);
-    this.root.render(<ModalContainer ref={this.handleRef} rootContainer={this.rootContainer} />);
-  }
-
+  // The root is created on the first open, so constructing MediaUpload touches no DOM (render body, SSR).
   update(props: MediaContainerProps): void {
-    this.handleRef.current?.update(props);
+    let mount = mounts.get(this.node);
+
+    if (!mount) {
+      const container = this.node ?? document.body.appendChild(document.createElement("div"));
+      if (!this.node) {
+        container.className = MEDIA_UPLOAD_ROOT_CLASSNAME;
+      }
+      mount = { container, root: createRoot(container) };
+      mounts.set(this.node, mount);
+    }
+
+    mount.root.render(<ModalContainer {...props} rootContainer={mount.container} />);
   }
 }
