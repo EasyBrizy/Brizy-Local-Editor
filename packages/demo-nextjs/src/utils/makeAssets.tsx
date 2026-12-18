@@ -65,47 +65,27 @@ export const makeStyle = (data: AssetContent) => {
   }
 };
 
-export const makeScript = (data: AssetContent) => {
-  const { type } = data;
-  switch (type) {
-    case AssetType.Inline: {
-      const { content, attr } = data;
-      const { class: _class, ..._attr } = attr ?? {};
-      const className = _class ? `${_class}` : undefined;
+// Data, not <script> JSX: Preview/Scripts inserts the scripts on the client after hydration
+export interface ScriptData {
+  attrs: Record<string, string>;
+  src?: string;
+  code?: string;
+}
 
-      return <script {..._attr} className={className} dangerouslySetInnerHTML={{ __html: content }} />;
-    }
-    case AssetType.File: {
-      const { url, attr } = data;
-      const { class: _class, ..._attr } = attr ?? {};
-      const className = _class ? `${_class}` : undefined;
-
-      // eslint-disable-next-line @next/next/no-sync-scripts
-      return <script {..._attr} src={url} className={className} />;
-    }
+export const makeScript = (data: AssetContent): ScriptData[] => {
+  switch (data.type) {
+    case AssetType.Inline:
+      return [{ attrs: data.attr ?? {}, code: data.content }];
+    case AssetType.File:
+      return [{ attrs: data.attr ?? {}, src: data.url }];
     case AssetType.Code: {
-      const { content } = data;
+      const doc = parseDocument(data.content);
 
-      const doc = parseDocument(content);
+      return DomUtils.findAll((elem) => elem.name === "script", doc.children).map((elem) => {
+        const { src, ...attrs } = elem.attribs;
 
-      const scriptElements = DomUtils.findAll((elem) => elem.name === "script", doc.children);
-
-      const scriptComponents = scriptElements.map((scriptElem, index) => {
-        const { attribs } = scriptElem;
-        const innerHTML = DomUtils.textContent(scriptElem);
-
-        if ("src" in attribs) {
-          return <script key={`script-${index}`} {...attribs} />;
-        }
-
-        return (
-          <script key={`script-${index}`} {...attribs}>
-            {innerHTML}
-          </script>
-        );
+        return "src" in elem.attribs ? { attrs, src } : { attrs, code: DomUtils.textContent(elem) };
       });
-
-      return <>{scriptComponents}</>;
     }
   }
 };

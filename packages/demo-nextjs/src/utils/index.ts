@@ -2,7 +2,7 @@ import { getProjectSettings } from "@/app/admin/(cms)/system/core/requests";
 import { SearchParams } from "@/app/types";
 import { Reference } from "@/components/Editor/contexts/types";
 import { replacePlaceholders } from "@/placeholders";
-import { makeScript, makeStyle } from "@/utils/makeAssets";
+import { ScriptData, makeScript, makeStyle } from "@/utils/makeAssets";
 import { projectId } from "@/utils/mock";
 import { AssetAggregator, AssetGroup, AssetType, BaseAsset } from "@brizy/merge-page-assets";
 import { Obj } from "@brizy/readers";
@@ -19,18 +19,14 @@ import { Fragment, ReactElement, createElement } from "react";
 type AssetStyle = StylesFree | StylesPro;
 type AssetScript = ScriptsFree | ScriptsPro;
 
-const getAssetElement = (asset: BaseAsset, type: string) => {
-  const content = asset.getContent() ?? "";
-  const assetType = asset.getType();
-  const attr = asset.getAttrs() as Record<string, string>;
-  const url = asset.getUrl() ?? "";
+const getAssetContent = (asset: BaseAsset) => ({
+  content: asset.getContent() ?? "",
+  type: asset.getType(),
+  attr: asset.getAttrs() as Record<string, string>,
+  url: asset.getUrl() ?? "",
+});
 
-  return type === "css"
-    ? makeStyle({ content, type: assetType, attr, url })
-    : makeScript({ content, type: assetType, attr, url });
-};
-
-export const getAssets = (assets: Array<AssetStyle | AssetScript>, type: string, extraAssets?: BaseAsset[]) => {
+const getAssetList = (assets: Array<AssetStyle | AssetScript>, extraAssets?: BaseAsset[]) => {
   const groups: AssetGroup[] = [];
   let hasExtraAssets = false;
 
@@ -56,12 +52,17 @@ export const getAssets = (assets: Array<AssetStyle | AssetScript>, type: string,
     }
   });
 
-  const aggregator = new AssetAggregator(groups);
-  const assetList = aggregator.getAssetList();
-
-  // Keys must be set here: the array is serialized as an RSC prop, so wrapping it on the client is too late
-  return assetList.map((asset, index) => createElement(Fragment, { key: index }, getAssetElement(asset, type)));
+  return new AssetAggregator(groups).getAssetList();
 };
+
+export const getAssets = (assets: AssetStyle[], extraAssets?: BaseAsset[]) =>
+  // Keys must be set here: the array is serialized as an RSC prop, so wrapping it on the client is too late
+  getAssetList(assets, extraAssets).map((asset, index) =>
+    createElement(Fragment, { key: index }, makeStyle(getAssetContent(asset))),
+  );
+
+export const getScripts = (assets: AssetScript[]): ScriptData[] =>
+  getAssetList(assets).flatMap((asset) => makeScript(getAssetContent(asset)));
 
 export async function assemblePages(data: {
   items: Array<PageJsonOutput>;
@@ -71,7 +72,7 @@ export async function assemblePages(data: {
 }): Promise<{
   html: string;
   styles: Array<ReactElement>;
-  scripts: Array<ReactElement>;
+  scripts: ScriptData[];
 }> {
   const { items, project, reference, searchParams } = data;
   const projectStyles = project?.styles ?? [];
@@ -119,12 +120,9 @@ export async function assemblePages(data: {
     extraAssets.push(customCssAsset);
   }
 
-  const stylesAssets = getAssets(styles, "css", extraAssets);
-  const scriptsAssets = getAssets(scripts, "js");
-
   return {
     html,
-    styles: stylesAssets,
-    scripts: scriptsAssets,
+    styles: getAssets(styles, extraAssets),
+    scripts: getScripts(scripts),
   };
 }

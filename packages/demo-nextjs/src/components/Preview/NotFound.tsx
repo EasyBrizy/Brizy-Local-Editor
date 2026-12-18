@@ -19,10 +19,7 @@ export function NotFound(props: Props) {
   const projectStylesAssets = useMemo(() => projectStyles.map((asset) => new BaseAsset(asset)), [projectStyles]);
 
   const stylesElement = useMemo(
-    () =>
-      getAssets(styles, "css", projectStylesAssets).map((styleElement, i) => (
-        <Fragment key={i}>{styleElement}</Fragment>
-      )),
+    () => getAssets(styles, projectStylesAssets).map((styleElement, i) => <Fragment key={i}>{styleElement}</Fragment>),
     [styles, projectStylesAssets],
   );
 

@@ -1,10 +1,11 @@
+import { ScriptData } from "@/utils/makeAssets";
 import React, { ReactElement } from "react";
 import { Scripts } from "./Scripts";
 import { Styles } from "./Styles";
 
 interface Props {
   html: string;
-  scripts: ReactElement[];
+  scripts: ScriptData[];
   styles: ReactElement[];
 }
 
