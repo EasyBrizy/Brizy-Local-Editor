@@ -3,6 +3,7 @@ import { SearchParams } from "@/app/types";
 import { Reference } from "@/components/Editor/contexts/types";
 import { replacePlaceholders } from "@/placeholders";
 import { makeScript, makeStyle } from "@/utils/makeAssets";
+import { mergeRootContainers } from "@/utils/mergeRootContainers";
 import { projectId } from "@/utils/mock";
 import { AssetAggregator, AssetGroup, AssetType, BaseAsset } from "@brizy/merge-page-assets";
 import { Obj } from "@brizy/readers";
@@ -79,11 +80,12 @@ export async function assemblePages(data: {
   const { customCss, codeInjectionHeader, codeInjectionFooter } = code || {};
 
   let html = codeInjectionHeader ?? "";
+  const parts: string[] = [];
   const styles: AssetStyle[] = [];
   const scripts: AssetScript[] = [];
 
   for (const item of items) {
-    html += item.html ? await replacePlaceholders({ value: item.html, reference, searchParams }) : "";
+    parts.push(item.html ? await replacePlaceholders({ value: item.html, reference, searchParams }) : "");
 
     const { freeStyles, proStyles, freeScripts, proScripts } = item.assets;
 
@@ -98,6 +100,8 @@ export async function assemblePages(data: {
       scripts.push(proScripts);
     }
   }
+
+  html += mergeRootContainers(parts);
 
   if (codeInjectionFooter) {
     html += codeInjectionFooter;
