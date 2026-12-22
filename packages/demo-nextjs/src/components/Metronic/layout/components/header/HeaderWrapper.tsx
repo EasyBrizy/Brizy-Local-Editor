@@ -2,17 +2,15 @@ import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
 import { KTIcon, toStaticUrl } from "../../../helpers";
-import { LayoutSetup, useLayout } from "../../core";
+import { useLayout } from "../../core";
 import { Navbar } from "./Navbar";
 
 export function HeaderWrapper() {
-  const { config, classes } = useLayout();
+  const { config } = useLayout();
 
-  if (config.app?.header?.default?.container === "fluid") {
-    LayoutSetup.classes.headerContainer.push("container-fluid");
-  } else {
-    LayoutSetup.classes.headerContainer.push("container-xxl");
-  }
+  // Derived per render: pushing into the module-level LayoutSetup.classes grew it on every server request
+  const headerContainerClass = config.app?.header?.default?.container === "fluid" ? "container-fluid" : "container-xxl";
+
   if (!config.app?.header?.display) {
     return null;
   }
@@ -29,11 +27,7 @@ export function HeaderWrapper() {
     >
       <div
         id="kt_app_header_container"
-        className={clsx(
-          "app-container",
-          classes.headerContainer.join(" "),
-          config.app?.header?.default?.containerClass,
-        )}
+        className={clsx("app-container", headerContainerClass, config.app?.header?.default?.containerClass)}
       >
         {config.app.sidebar?.display && (
           <>

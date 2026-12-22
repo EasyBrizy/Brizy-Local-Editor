@@ -9,11 +9,12 @@ import { projectId } from "@/utils/mock";
 import { notFound } from "next/navigation";
 
 interface Props {
-  params: { slug: string };
-  searchParams: { [key: string]: string | string[] | undefined };
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export default async function Page({ params }: Props) {
+export default async function Page(props: Props) {
+  const params = await props.params;
   try {
     const project = await getProject(projectId).then(convertProject);
     const page = await getItem({

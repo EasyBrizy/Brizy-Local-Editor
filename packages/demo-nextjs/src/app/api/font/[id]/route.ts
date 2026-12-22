@@ -3,9 +3,9 @@ import { getFont } from "@/lib/db/fonts/getFont";
 import { ObjectId } from "mongodb";
 import { NextRequest } from "next/server";
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     if (!id || !ObjectId.isValid(id)) {
       return new Response("Valid Font ID is required", { status: 400 });
@@ -18,9 +18,9 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id } = params;
+    const { id } = await params;
 
     if (!id) {
       return new Response("Valid Font ID is required", { status: 400 });
