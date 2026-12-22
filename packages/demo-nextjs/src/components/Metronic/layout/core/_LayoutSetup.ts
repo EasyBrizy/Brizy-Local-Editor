@@ -127,8 +127,6 @@ class LayoutSetup {
       }
     }
 
-    LayoutSetup.initHeaderSettigs(updatedConfig);
-
     return updatedConfig;
   }
 
@@ -154,15 +152,6 @@ class LayoutSetup {
     }
 
     return updatedConfig;
-  }
-
-  private static initHeaderSettigs(config: ILayout) {
-    const container = config.app?.header?.default?.container;
-    if (container === "fluid") {
-      this.classes.headerContainer.push("container-fluid");
-    } else {
-      this.classes.headerContainer.push("container-xxl");
-    }
   }
 
   private static initWidthSettings(config: ILayout): ILayout {
