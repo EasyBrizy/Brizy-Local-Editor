@@ -39,7 +39,7 @@
     "lodash": "^4.17.21",
     "mongodb": "^6.16.0",
     "mongoose": "^8.4.0",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "nouislider": "^15.8.1",
     "prism-themes": "^1.9.0",
     "react": "^18",
