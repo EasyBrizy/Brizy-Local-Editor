@@ -22,10 +22,16 @@
         "name": "next"
       }
     ],
+    // shortcut: the root hoists @types/react 18 (other workspaces), and next/antd types would resolve it;
+    // pin this app's React 19 types until the whole monorepo is on React 19, then drop these four.
     "paths": {
       "@/*": [
         "./src/*"
-      ]
+      ],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "react-dom/*": ["./node_modules/@types/react-dom/*"]
     }
   },
   "include": [

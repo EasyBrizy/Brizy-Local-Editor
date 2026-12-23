@@ -22,15 +22,28 @@ npm install @brizy/cloud-media-upload
 yarn add @brizy/cloud-media-upload
 ```
 
+Requires React 19 (`react` and `react-dom` `^19.0.0` are peer dependencies).
+
+### Breaking changes in 2.0.0
+
+- `react` and `react-dom` peers are `^19.0.0` (were `^18`).
+- `@brizy/ui` is a dependency now (`^0.11.5`, antd 6), no longer a peer. Remove your own `@brizy/ui` if you installed it only for this package.
+- `@brizy/ui` brings a `typescript >=5.6.0` peer, and `@brizy/ui` / `@brizy/media-gallery` declare `engines.node >=26` (npm warns on older Node).
+- The gallery (`@brizy/media-gallery` 1.2) always shows the Stock Photos and AI Generated tabs.
+
+### Known limitations
+
+- Stock Photos and AI Generated tabs are stubs: they return nothing, and "Add API key" does nothing.
+
 ## ⚙️ Quick Start
 
 ```ts
 // ESM import
-import MediaUpload from "@brizy/cloud-media-upload";
+import { MediaUpload } from "@brizy/cloud-media-upload";
 import "@brizy/cloud-media-upload/dist/style.css";
 
 // CommonJS require
-// const BrizyCloudUploader = require('@brizy/cloud-media-upload').default;
+// const { MediaUpload } = require("@brizy/cloud-media-upload");
 
 // Initialize uploader
 const node = document.querySelector<HTMLElement>(".myContainer");
@@ -53,11 +66,11 @@ config = {
 
 🧩 API Reference
 
-| Option     | Type               | Required | Default                                                                    | Description                                                                                                                                                                                                       |
-| ---------- | ------------------ | -------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `node`     | `HTMLDivElement`   | No       | Automatically created in document.body as <div class="cloud-media-upload"> | DOM node where the media uploader interface will be mounted. If not provided, the uploader will automatically create a <div class="cloud-media-upload"> inside document.body and use it as the default container. |
-| `clientId` | `string \| number` | Yes      | –                                                                          | Unique client identifier used to authenticate.                                                                                                                                                                    |
-| `isDev`    | `boolean`          | No       | `false`                                                                    | Enables development mode with additional logs .                                                                                                                                                                   |
+| Option     | Type               | Required | Default                                                                   | Description                                                                                                                                                                                                      |
+| ---------- | ------------------ | -------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `node`     | `HTMLDivElement`   | No       | Automatically created in document.body as <div class="media-upload-root"> | DOM node where the media uploader interface will be mounted. If not provided, the uploader will automatically create a <div class="media-upload-root"> inside document.body and use it as the default container. |
+| `clientId` | `string \| number` | Yes      | –                                                                         | Unique client identifier used to authenticate.                                                                                                                                                                   |
+| `isDev`    | `boolean`          | No       | `false`                                                                   | Enables development mode with additional logs .                                                                                                                                                                  |
 
 ```ts
 new MediaUpload({
@@ -95,7 +108,7 @@ Toggle sandbox environment for testing:
 
 ```ts
 const uploader = new MediaUpload({
-  clientID: "DEV_ID",
+  clientId: "DEV_ID",
   isDev: true,
 });
 ```

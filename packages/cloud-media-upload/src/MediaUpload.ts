@@ -1,6 +1,5 @@
-import MediaGallery from "@brizy/media-gallery";
 import "@brizy/media-gallery/dist/index.css";
-import { Config } from "@brizy/media-gallery/lib/app";
+import type { Config } from "@brizy/media-gallery/lib/app";
 import type { AddMediaData, AddMediaExtra } from "@builder/core";
 import { HandlerArgs, Literal, Response } from "@types";
 import { ModalController } from "./ModalController";
@@ -51,6 +50,14 @@ export class MediaUpload {
       },
       //#endregion
 
+      // Required by media-gallery >=1.2.2, which always shows the AI tab; no AI backend here yet.
+      aiGenerated: {
+        generateFromText: () => Promise.resolve(undefined),
+        generateFromTextAndImage: () => Promise.resolve(undefined),
+        isApiKeyProvided: () => Promise.resolve(false),
+        goToApiKeyTab: () => {},
+      },
+
       onClose: () => {
         rej(new Error("File upload was cancelled"));
         this.handleClose();
@@ -59,7 +66,10 @@ export class MediaUpload {
     };
   }
 
-  private handleOpen(config: Config) {
+  private async handleOpen(config: Config) {
+    // Loaded on open: media-gallery reads browser globals (`Document`) at import time, which breaks SSR.
+    const { default: MediaGallery } = await import("@brizy/media-gallery");
+
     this.modalController.update({
       isOpen: true,
       mediaUploadInstance: new MediaGallery(config),
@@ -73,7 +83,7 @@ export class MediaUpload {
   private addMediaHandler = async (res: Response<AddMediaData>, rej: Response<Error>, extra: AddMediaExtra) => {
     try {
       const config = await this.getConfig({ res, rej, extra });
-      this.handleOpen(config);
+      await this.handleOpen(config);
     } catch (err) {
       this.log(err);
       const error = err instanceof Error ? err : new Error(`${err}`);

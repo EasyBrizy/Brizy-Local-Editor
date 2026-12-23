@@ -1,26 +1,16 @@
-import React, { forwardRef, useCallback, useImperativeHandle, useState } from "react";
+import React from "react";
 import { MediaUploadContainer } from "../MediaUploadContainer";
 import { Modal } from "../Modal";
-import { ContainerHandle, MediaContainerProps } from "./types";
+import { MediaContainerProps } from "./types";
 
-export const ModalContainer = forwardRef<ContainerHandle, { rootContainer: HTMLElement }>(({ rootContainer }, ref) => {
-  const [{ isOpen, mediaUploadInstance }, setState] = useState<MediaContainerProps>({ isOpen: false });
-
-  useImperativeHandle(ref, () => ({
-    update: (newProps) => setState(newProps),
-  }));
-
-  const canRender = typeof mediaUploadInstance !== "undefined" && isOpen;
-
-  const _handleClose = useCallback(() => {
-    mediaUploadInstance?.config.onClose();
-  }, [mediaUploadInstance]);
-
-  return (
-    canRender && (
-      <Modal isOpen={isOpen} handleClose={_handleClose} rootContainer={rootContainer}>
-        <MediaUploadContainer mediaUploadInstance={mediaUploadInstance} />
-      </Modal>
-    )
-  );
-});
+export function ModalContainer({
+  isOpen,
+  mediaUploadInstance,
+  rootContainer,
+}: MediaContainerProps & { rootContainer: HTMLElement }) {
+  return isOpen && mediaUploadInstance ? (
+    <Modal isOpen handleClose={() => mediaUploadInstance.config.onClose()} rootContainer={rootContainer}>
+      <MediaUploadContainer mediaUploadInstance={mediaUploadInstance} />
+    </Modal>
+  ) : null;
+}

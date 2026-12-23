@@ -8,9 +8,9 @@ export const useEditor = (token: string, config: Config): [State, Instance | und
   const [state, dispatch] = useReducer(reducer, {
     status: ActionKind.idle,
   });
-  const builderInstance = useRef<Instance>();
-  const builderGlobal = useRef<Builder>();
-  const builderScript = useRef<HTMLScriptElement>();
+  const builderInstance = useRef<Instance>(undefined);
+  const builderGlobal = useRef<Builder>(undefined);
+  const builderScript = useRef<HTMLScriptElement>(undefined);
 
   useEffect(() => {
     const builder = window.Builder;
